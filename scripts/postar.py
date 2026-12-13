@@ -1,0 +1,123 @@
+"""Publica no Instagram o próximo Reel da fila (pasta posts/).
+
+Cada post fica em posts/AAAA-MM-DD_nome/ com:
+  video.mp4   (o Reel) -- ou partes video.mp4.part00, part01... (juntadas aqui)
+  capa.jpg    (capa do Reel)
+  legenda.txt (texto do post; as linhas antes de "Vídeo:" são ignoradas)
+O post sai quando a data da pasta já chegou e ele ainda não está em posted.txt.
+"""
+import os, sys, time, json, datetime, urllib.parse, urllib.request
+
+API = 'https://graph.facebook.com/v21.0'
+TOKEN = os.environ['IG_TOKEN']
+IG_ID = os.environ['IG_USER_ID']
+REPO = os.environ['GITHUB_REPOSITORY']          # dono/repositorio
+BRANCH = os.environ.get('GITHUB_REF_NAME', 'main')
+RAW = f'https://raw.githubusercontent.com/{REPO}/{BRANCH}/'
+DRY = os.environ.get('DRY_RUN') == '1'
+
+
+def call(method, path, **params):
+    params['access_token'] = TOKEN
+    data = urllib.parse.urlencode(params).encode()
+    url = f'{API}/{path}'
+    if method == 'GET':
+        req = urllib.request.Request(url + '?' + data.decode())
+    else:
+        req = urllib.request.Request(url, data=data, method='POST')
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode()
+        sys.exit(f'Erro da API do Instagram ({e.code}): {body}')
+
+
+def legenda(path):
+    lines = open(path, encoding='utf-8').read().splitlines()
+    for i, l in enumerate(lines):
+        if l.strip().lower().startswith('vídeo:') or l.strip().lower().startswith('video:'):
+            lines = lines[i + 1:]
+            break
+    return '\n'.join(lines).strip()
+
+
+def partes(pasta):
+    return sorted(f for f in os.listdir(pasta) if f.startswith('video.mp4.part'))
+
+
+def juntar(pasta):
+    """Junta video.mp4.part00, part01... num único arquivo local."""
+    alvo = f'/tmp/{os.path.basename(pasta)}.mp4'
+    with open(alvo, 'wb') as out:
+        for f in partes(pasta):
+            out.write(open(os.path.join(pasta, f), 'rb').read())
+    return alvo
+
+
+def enviar_bytes(uri, arquivo):
+    dados = open(arquivo, 'rb').read()
+    req = urllib.request.Request(uri, data=dados, method='POST', headers={
+        'Authorization': f'OAuth {TOKEN}', 'offset': '0', 'file_size': str(len(dados))})
+    try:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        sys.exit(f'Erro ao enviar o vídeo ({e.code}): {e.read().decode()}')
+
+
+def proximo():
+    hoje = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date().isoformat()
+    feitos = set(open('posted.txt').read().split()) if os.path.exists('posted.txt') else set()
+    for d in sorted(os.listdir('posts')):
+        p = os.path.join('posts', d)
+        if not os.path.isdir(p) or d in feitos:
+            continue
+        if d[:10] <= hoje and (os.path.exists(os.path.join(p, 'video.mp4')) or partes(p)):
+            return d
+    return None
+
+
+def main():
+    d = proximo()
+    if not d:
+        print('Nada para postar hoje.')
+        return
+    pasta = f'posts/{d}'
+    texto = legenda(f'{pasta}/legenda.txt')
+    params = dict(media_type='REELS', caption=texto, share_to_feed='true')
+    arquivo = None
+    if partes(pasta):
+        arquivo = juntar(pasta)
+        params['upload_type'] = 'resumable'
+        print('Vídeo juntado:', os.path.getsize(arquivo), 'bytes')
+    else:
+        params['video_url'] = RAW + urllib.parse.quote(f'{pasta}/video.mp4')
+    if os.path.exists(f'{pasta}/capa.jpg'):
+        params['cover_url'] = RAW + urllib.parse.quote(f'{pasta}/capa.jpg')
+    print('Postando:', d)
+    if DRY:
+        print(json.dumps(params, ensure_ascii=False, indent=1)[:1500]); return
+    r = call('POST', f'{IG_ID}/media', **params)
+    cont = r['id']
+    if arquivo:
+        uri = r.get('uri') or f'https://rupload.facebook.com/ig-api-upload/v21.0/{cont}'
+        print('Upload:', enviar_bytes(uri, arquivo))
+    for _ in range(60):                      # até ~10 minutos processando
+        st = call('GET', cont, fields='status_code,status')
+        print('Status:', st.get('status_code'))
+        if st.get('status_code') == 'FINISHED':
+            break
+        if st.get('status_code') == 'ERROR':
+            sys.exit(f'O Instagram recusou o vídeo: {st}')
+        time.sleep(10)
+    else:
+        sys.exit('O vídeo demorou demais para processar.')
+    pub = call('POST', f'{IG_ID}/media_publish', creation_id=cont)
+    print('Publicado! id =', pub.get('id'))
+    with open('posted.txt', 'a') as f:
+        f.write(d + '\n')
+
+
+if __name__ == '__main__':
+    main()
