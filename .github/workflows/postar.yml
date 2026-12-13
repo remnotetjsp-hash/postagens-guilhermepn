@@ -1,0 +1,36 @@
+name: Postar Reel do dia
+
+on:
+  schedule:
+    - cron: '0 21 * * *'      # todo dia às 18h (horário de Brasília)
+  workflow_dispatch:
+    inputs:
+      teste:
+        description: 'Só testar, sem publicar (1 = sim)'
+        default: '0'
+
+permissions:
+  contents: write
+
+concurrency: postar
+
+jobs:
+  postar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Publicar próximo post da fila
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          DRY_RUN: ${{ github.event.inputs.teste }}
+        run: python scripts/postar.py
+      - name: Marcar como postado
+        run: |
+          git config user.name "postador"
+          git config user.email "postador@users.noreply.github.com"
+          git add posted.txt 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Postado: $(tail -n1 posted.txt)" && git push)
