@@ -67,6 +67,27 @@ def enviar_bytes(uri, arquivo):
         sys.exit(f'Erro ao enviar o vídeo ({e.code}): {e.read().decode()}')
 
 
+def publicar_video_inteiro(pasta):
+    """Junta as partes em video.mp4 e sobe pro GitHub, para o Instagram baixar pelo link."""
+    import shutil, subprocess
+    shutil.move(juntar(pasta), f'{pasta}/video.mp4')
+    print('Vídeo juntado:', os.path.getsize(f'{pasta}/video.mp4'), 'bytes')
+    for cmd in (['git', 'config', 'user.name', 'postador'],
+                ['git', 'config', 'user.email', 'postador@users.noreply.github.com'],
+                ['git', 'add', f'{pasta}/video.mp4'],
+                ['git', 'commit', '-m', f'Video inteiro: {pasta}'],
+                ['git', 'push']):
+        subprocess.run(cmd, check=True)
+    for _ in range(30):                      # espera o link ficar no ar
+        try:
+            with urllib.request.urlopen(urllib.request.Request(RAW + urllib.parse.quote(f'{pasta}/video.mp4'), method='HEAD'), timeout=30) as r:
+                if r.status == 200:
+                    return
+        except Exception:
+            pass
+        time.sleep(5)
+
+
 def proximo():
     hoje = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date().isoformat()
     feitos = set(open('posted.txt').read().split()) if os.path.exists('posted.txt') else set()
@@ -103,23 +124,15 @@ def main():
     pasta = f'posts/{d}'
     texto = legenda(f'{pasta}/legenda.txt')
     params = dict(media_type='REELS', caption=texto, share_to_feed='true')
-    arquivo = None
-    if partes(pasta):
-        arquivo = juntar(pasta)
-        params['upload_type'] = 'resumable'
-        print('Vídeo juntado:', os.path.getsize(arquivo), 'bytes')
-    else:
-        params['video_url'] = RAW + urllib.parse.quote(f'{pasta}/video.mp4')
+    if partes(pasta) and not os.path.exists(f'{pasta}/video.mp4') and not DRY:
+        publicar_video_inteiro(pasta)
+    params['video_url'] = RAW + urllib.parse.quote(f'{pasta}/video.mp4')
     if os.path.exists(f'{pasta}/capa.jpg'):
         params['cover_url'] = RAW + urllib.parse.quote(f'{pasta}/capa.jpg')
     print('Postando:', d)
     if DRY:
         print(json.dumps(params, ensure_ascii=False, indent=1)[:1500]); return
-    r = call('POST', f'{IG_ID}/media', **params)
-    cont = r['id']
-    if arquivo:
-        uri = r.get('uri') or f'https://rupload.facebook.com/ig-api-upload/v21.0/{cont}'
-        print('Upload:', enviar_bytes(uri, arquivo))
+    cont = call('POST', f'{IG_ID}/media', **params)['id']
     for _ in range(60):                      # até ~10 minutos processando
         st = call('GET', cont, fields='status_code,status')
         print('Status:', st.get('status_code'))
