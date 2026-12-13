@@ -88,16 +88,32 @@ def publicar_video_inteiro(pasta):
         time.sleep(5)
 
 
+def agenda():
+    """agenda.txt: linhas 'AAAA-MM-DD pasta' (data manda mais que o nome); 'pular pasta' tira da fila."""
+    datas, pular = {}, set()
+    if os.path.exists('agenda.txt'):
+        for l in open('agenda.txt', encoding='utf-8'):
+            l = l.split('#')[0].split()
+            if len(l) == 2:
+                if l[0].lower() == 'pular':
+                    pular.add(l[1])
+                else:
+                    datas[l[1]] = l[0]
+    return datas, pular
+
+
 def proximo():
+    datas, pular = agenda()
     hoje = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date().isoformat()
     feitos = set(open('posted.txt').read().split()) if os.path.exists('posted.txt') else set()
     if not os.path.isdir('posts'):
         return None
-    for d in sorted(os.listdir('posts')):
+    pastas = [d for d in os.listdir('posts') if os.path.isdir(os.path.join('posts', d))]
+    for d in sorted(pastas, key=lambda d: datas.get(d, d[:10])):
         p = os.path.join('posts', d)
-        if not os.path.isdir(p) or d in feitos:
+        if d in feitos or d in pular:
             continue
-        if (d[:10] <= hoje or TESTE_ENVIO) and (os.path.exists(os.path.join(p, 'video.mp4')) or partes(p)):
+        if (datas.get(d, d[:10]) <= hoje or TESTE_ENVIO) and (os.path.exists(os.path.join(p, 'video.mp4')) or partes(p)):
             return d
     return None
 
