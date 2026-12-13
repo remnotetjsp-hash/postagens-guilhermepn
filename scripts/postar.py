@@ -43,6 +43,34 @@ def legenda(path):
     return '\n'.join(lines).strip()
 
 
+def slides(pasta):
+    return sorted(f for f in os.listdir(pasta) if f.startswith('slide') and f.endswith('.jpg'))
+
+
+def esperar(cont):
+    for _ in range(60):                      # até ~10 minutos processando
+        st = call('GET', cont, fields='status_code,status')
+        print('Status:', st.get('status_code'))
+        if st.get('status_code') == 'FINISHED':
+            return
+        if st.get('status_code') == 'ERROR':
+            sys.exit(f'O Instagram recusou o arquivo: {st}')
+        time.sleep(10)
+    sys.exit('Demorou demais para processar.')
+
+
+def criar_carrossel(pasta, texto):
+    ids = []
+    for f in slides(pasta):
+        r = call('POST', f'{IG_ID}/media', image_url=RAW + urllib.parse.quote(f'{pasta}/{f}'), is_carousel_item='true')
+        ids.append(r['id'])
+    for i in ids:
+        esperar(i)
+    cont = call('POST', f'{IG_ID}/media', media_type='CAROUSEL', children=','.join(ids), caption=texto)['id']
+    esperar(cont)
+    return cont
+
+
 def partes(pasta):
     return sorted(f for f in os.listdir(pasta) if f.startswith('video.mp4.part'))
 
@@ -113,7 +141,7 @@ def proximo():
         p = os.path.join('posts', d)
         if d in feitos or d in pular:
             continue
-        if (datas.get(d, d[:10]) <= hoje or TESTE_ENVIO) and (os.path.exists(os.path.join(p, 'video.mp4')) or partes(p)):
+        if (datas.get(d, d[:10]) <= hoje or TESTE_ENVIO) and (os.path.exists(os.path.join(p, 'video.mp4')) or partes(p) or slides(p)):
             return d
     return None
 
@@ -139,26 +167,23 @@ def main():
         return
     pasta = f'posts/{d}'
     texto = legenda(f'{pasta}/legenda.txt')
-    params = dict(media_type='REELS', caption=texto, share_to_feed='true')
-    if partes(pasta) and not os.path.exists(f'{pasta}/video.mp4') and not DRY:
-        publicar_video_inteiro(pasta)
-    params['video_url'] = RAW + urllib.parse.quote(f'{pasta}/video.mp4')
-    if os.path.exists(f'{pasta}/capa.jpg'):
-        params['cover_url'] = RAW + urllib.parse.quote(f'{pasta}/capa.jpg')
-    print('Postando:', d)
-    if DRY:
-        print(json.dumps(params, ensure_ascii=False, indent=1)[:1500]); return
-    cont = call('POST', f'{IG_ID}/media', **params)['id']
-    for _ in range(60):                      # até ~10 minutos processando
-        st = call('GET', cont, fields='status_code,status')
-        print('Status:', st.get('status_code'))
-        if st.get('status_code') == 'FINISHED':
-            break
-        if st.get('status_code') == 'ERROR':
-            sys.exit(f'O Instagram recusou o vídeo: {st}')
-        time.sleep(10)
+    if slides(pasta):
+        print('Postando carrossel:', d, slides(pasta))
+        if DRY:
+            print(texto[:300]); return
+        cont = criar_carrossel(pasta, texto)
     else:
-        sys.exit('O vídeo demorou demais para processar.')
+        params = dict(media_type='REELS', caption=texto, share_to_feed='true')
+        if partes(pasta) and not os.path.exists(f'{pasta}/video.mp4') and not DRY:
+            publicar_video_inteiro(pasta)
+        params['video_url'] = RAW + urllib.parse.quote(f'{pasta}/video.mp4')
+        if os.path.exists(f'{pasta}/capa.jpg'):
+            params['cover_url'] = RAW + urllib.parse.quote(f'{pasta}/capa.jpg')
+        print('Postando Reel:', d)
+        if DRY:
+            print(json.dumps(params, ensure_ascii=False, indent=1)[:1500]); return
+        cont = call('POST', f'{IG_ID}/media', **params)['id']
+        esperar(cont)
     if TESTE_ENVIO:
         print('TESTE OK: vídeo aceito pelo Instagram. Nada foi publicado.'); return
     pub = call('POST', f'{IG_ID}/media_publish', creation_id=cont)
