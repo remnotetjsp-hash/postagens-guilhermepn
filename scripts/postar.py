@@ -15,6 +15,7 @@ REPO = os.environ['GITHUB_REPOSITORY']          # dono/repositorio
 BRANCH = os.environ.get('GITHUB_REF_NAME', 'main')
 RAW = f'https://raw.githubusercontent.com/{REPO}/{BRANCH}/'
 DRY = os.environ.get('DRY_RUN') == '1'
+TESTE_ENVIO = os.environ.get('DRY_RUN') == '2'   # envia e processa, mas NÃO publica
 
 
 def call(method, path, **params):
@@ -75,7 +76,7 @@ def proximo():
         p = os.path.join('posts', d)
         if not os.path.isdir(p) or d in feitos:
             continue
-        if d[:10] <= hoje and (os.path.exists(os.path.join(p, 'video.mp4')) or partes(p)):
+        if (d[:10] <= hoje or TESTE_ENVIO) and (os.path.exists(os.path.join(p, 'video.mp4')) or partes(p)):
             return d
     return None
 
@@ -129,6 +130,8 @@ def main():
         time.sleep(10)
     else:
         sys.exit('O vídeo demorou demais para processar.')
+    if TESTE_ENVIO:
+        print('TESTE OK: vídeo aceito pelo Instagram. Nada foi publicado.'); return
     pub = call('POST', f'{IG_ID}/media_publish', creation_id=cont)
     print('Publicado! id =', pub.get('id'))
     with open('posted.txt', 'a') as f:
