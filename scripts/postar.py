@@ -10,7 +10,7 @@ import os, sys, time, json, datetime, urllib.parse, urllib.request
 
 API = 'https://graph.facebook.com/v21.0'
 TOKEN = os.environ['IG_TOKEN']
-IG_ID = os.environ['IG_USER_ID']
+IG_ID = os.environ.get('IG_USER_ID', '').strip()
 REPO = os.environ['GITHUB_REPOSITORY']          # dono/repositorio
 BRANCH = os.environ.get('GITHUB_REF_NAME', 'main')
 RAW = f'https://raw.githubusercontent.com/{REPO}/{BRANCH}/'
@@ -69,6 +69,8 @@ def enviar_bytes(uri, arquivo):
 def proximo():
     hoje = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date().isoformat()
     feitos = set(open('posted.txt').read().split()) if os.path.exists('posted.txt') else set()
+    if not os.path.isdir('posts'):
+        return None
     for d in sorted(os.listdir('posts')):
         p = os.path.join('posts', d)
         if not os.path.isdir(p) or d in feitos:
@@ -78,7 +80,21 @@ def proximo():
     return None
 
 
+def achar_ig_id():
+    """Sem o segredo IG_USER_ID, descobre a conta do Instagram ligada à Página."""
+    contas = call('GET', 'me/accounts', fields='name,instagram_business_account{id,username}')
+    for pg in contas.get('data', []):
+        ig = pg.get('instagram_business_account')
+        if ig:
+            print('Instagram encontrado:', ig.get('username'), ig['id'])
+            return ig['id']
+    sys.exit('Nenhuma conta do Instagram ligada às Páginas deste token.')
+
+
 def main():
+    global IG_ID
+    if not IG_ID:
+        IG_ID = achar_ig_id()
     d = proximo()
     if not d:
         print('Nada para postar hoje.')
