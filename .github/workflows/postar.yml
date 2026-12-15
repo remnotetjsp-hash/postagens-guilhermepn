@@ -2,11 +2,11 @@ name: Postar Reel do dia
 
 on:
   schedule:
-    - cron: '0 21 * * *'      # todo dia às 18h (horário de Brasília)
+    - cron: '7 * * * *'        # confere toda hora; só posta a partir das 18h de Brasília, 1 por dia
   workflow_dispatch:
     inputs:
       teste:
-        description: 'Só testar, sem publicar (1 = sim)'
+        description: 'Teste: 0 = publicar, 1 = só conferir, 2 = enviar vídeo sem publicar'
         default: '0'
 
 permissions:
@@ -32,5 +32,5 @@ jobs:
         run: |
           git config user.name "postador"
           git config user.email "postador@users.noreply.github.com"
-          git add posted.txt 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "Postado: $(tail -n1 posted.txt)" && git push)
+          git add posted.txt ultimo_dia.txt 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Postado: $(tail -n1 posted.txt)" && git pull --rebase && git push)
