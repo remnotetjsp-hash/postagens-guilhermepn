@@ -157,8 +157,23 @@ def achar_ig_id():
     sys.exit('Nenhuma conta do Instagram ligada às Páginas deste token.')
 
 
+def ja_postou_hoje():
+    hoje = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date().isoformat()
+    return os.path.exists('ultimo_dia.txt') and open('ultimo_dia.txt').read().strip() == hoje
+
+
+def cedo_demais():
+    agora = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)
+    return agora.hour < 18
+
+
 def main():
     global IG_ID
+    if os.environ.get('GITHUB_EVENT_NAME') == 'schedule':
+        if cedo_demais():
+            print('Ainda não são 18h em Brasília.'); return
+        if ja_postou_hoje():
+            print('Já postou hoje.'); return
     if not IG_ID:
         IG_ID = achar_ig_id()
     d = proximo()
@@ -190,6 +205,8 @@ def main():
     print('Publicado! id =', pub.get('id'))
     with open('posted.txt', 'a') as f:
         f.write(d + '\n')
+    hoje = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date().isoformat()
+    open('ultimo_dia.txt', 'w').write(hoje + '\n')
 
 
 if __name__ == '__main__':
