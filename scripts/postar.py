@@ -205,8 +205,9 @@ def main():
     print('Publicado! id =', pub.get('id'))
     with open('posted.txt', 'a') as f:
         f.write(d + '\n')
-    hoje = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date().isoformat()
-    open('ultimo_dia.txt', 'w').write(hoje + '\n')
+    if os.environ.get('GITHUB_EVENT_NAME') == 'schedule':   # disparo manual não conta como o post do dia
+        hoje = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date().isoformat()
+        open('ultimo_dia.txt', 'w').write(hoje + '\n')
 
 
 if __name__ == '__main__':
