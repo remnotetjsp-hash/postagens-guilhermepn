@@ -60,6 +60,11 @@ def esperar(cont):
 
 
 def criar_carrossel(pasta, texto):
+    if len(slides(pasta)) == 1:              # post de imagem única
+        f = slides(pasta)[0]
+        cont = call('POST', f'{IG_ID}/media', image_url=RAW + urllib.parse.quote(f'{pasta}/{f}'), caption=texto)['id']
+        esperar(cont)
+        return cont
     ids = []
     for f in slides(pasta):
         r = call('POST', f'{IG_ID}/media', image_url=RAW + urllib.parse.quote(f'{pasta}/{f}'), is_carousel_item='true')
@@ -164,14 +169,14 @@ def ja_postou_hoje():
 
 def cedo_demais():
     agora = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)
-    return agora.hour < 18
+    return agora.hour < 16
 
 
 def main():
     global IG_ID
     if os.environ.get('GITHUB_EVENT_NAME') == 'schedule':
         if cedo_demais():
-            print('Ainda não são 18h em Brasília.'); return
+            print('Ainda não são 16h em Brasília.'); return
         if ja_postou_hoje():
             print('Já postou hoje.'); return
     if not IG_ID:
