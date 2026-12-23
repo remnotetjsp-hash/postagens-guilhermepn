@@ -13,3 +13,11 @@ pular 2026-12-20_06-reynaldo   # já postado antes
 2027-01-14 2026-12-23_post07-processo-no-seu-cpf
 2027-01-16 2026-12-25_post01-ligacao-da-delegacia
 2027-01-18 2026-12-31_post12-quem-fala-primeiro-na-audiencia
+# Ajuste 23/12: 7 posts novos (formato PN Notícia) nos dias 27, 29, 02, 04, 06, 08 e 10; reel do reconhecimento no dia 30; carrosséis antigos remanejados
+2027-01-20 2026-12-27_post18-pagou-o-gato
+2027-01-22 2026-12-29_post09-briga-de-vizinho
+2027-01-24 2027-01-02_post13-como-se-portar-na-audiencia
+2027-01-26 2027-01-04_post15-mesma-sala-que-ele
+2027-01-28 2027-01-06_post11-primeira-vez-no-forum
+2027-01-30 2027-01-08_post16-juri
+2027-02-01 2027-01-10_post05-ficar-calado-nao-e-confissao
