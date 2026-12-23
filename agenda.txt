@@ -1,4 +1,4 @@
-# Agenda de postagens (um dia sim, um dia não, às 18h de Brasília)
+# Agenda de postagens (uma por dia, a partir das 16h de Brasília)
 # Formato: DATA PASTA   |   "pular PASTA" tira o vídeo da fila
 # Reels nos dias pares de dezembro, carrosséis nos dias ímpares (data no nome da pasta)
 2026-12-14 2026-12-15_01-sebastiao
@@ -9,3 +9,7 @@
 2026-12-24 2026-12-19_05-daniela
 2026-12-26 2026-12-21_07-marluce
 pular 2026-12-20_06-reynaldo   # já postado antes
+# Ajuste 22/12: Schietti (bodycam) no dia 23, Natal no 25 e Ano Novo no 31; carrosséis remanejados para janeiro
+2027-01-14 2026-12-23_post07-processo-no-seu-cpf
+2027-01-16 2026-12-25_post01-ligacao-da-delegacia
+2027-01-18 2026-12-31_post12-quem-fala-primeiro-na-audiencia
