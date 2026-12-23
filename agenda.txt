@@ -21,3 +21,9 @@ pular 2026-12-20_06-reynaldo   # já postado antes
 2027-01-28 2027-01-06_post11-primeira-vez-no-forum
 2027-01-30 2027-01-08_post16-juri
 2027-02-01 2027-01-10_post05-ficar-calado-nao-e-confissao
+# 23/12: temas já postados no perfil, retirados da fila até sair a versão nova
+pular 2026-12-27_post31-lei-15397-furto-e-roubo
+pular 2027-01-02_post33-enem-reduz-a-pena
+pular 2027-01-04_post34-mae-presa-domiciliar
+pular 2027-01-06_post35-revista-sem-fundada-suspeita
+pular 2027-01-10_post37-12-meses-para-representar
