@@ -2,7 +2,9 @@ name: Postar Reel do dia
 
 on:
   schedule:
-    - cron: '7 * * * *'        # confere toda hora; só posta a partir das 18h de Brasília, 1 por dia
+    - cron: '7 * * * *'           # confere toda hora
+    - cron: '*/10 19-23 * * *'    # 16h às 20h50 de Brasília: várias tentativas, só 1 post por dia
+    - cron: '*/15 0-2 * * *'      # 21h às 23h45 de Brasília
   workflow_dispatch:
     inputs:
       teste:
