@@ -1,29 +1,45 @@
-# Agenda de postagens (uma por dia, a partir das 16h de Brasília)
-# Formato: DATA PASTA   |   "pular PASTA" tira o vídeo da fila
-# Reels nos dias pares de dezembro, carrosséis nos dias ímpares (data no nome da pasta)
+# Agenda de postagens (16h de Brasília). Formato: DATA PASTA  |  "pular PASTA" tira da fila
+# Regra desde 24/12: 5 publicações por semana, de segunda a sexta (Natal e Ano Novo no próprio dia)
 2026-12-14 2026-12-15_01-sebastiao
 2026-12-16 2026-12-16_08-ribeiro-dantas
 2026-12-18 2026-12-16_02-messod
 2026-12-20 2026-12-17_03-prova-fragil
 2026-12-22 2026-12-18_04-dino-zanin
 2026-12-24 2026-12-19_05-daniela
-2026-12-26 2026-12-21_07-marluce
-pular 2026-12-20_06-reynaldo   # já postado antes
-# Ajuste 22/12: Schietti (bodycam) no dia 23, Natal no 25 e Ano Novo no 31; carrosséis remanejados para janeiro
-2027-01-14 2026-12-23_post07-processo-no-seu-cpf
-2027-01-16 2026-12-25_post01-ligacao-da-delegacia
-2027-01-18 2026-12-31_post12-quem-fala-primeiro-na-audiencia
-# Ajuste 23/12: 7 posts novos (formato PN Notícia) nos dias 27, 29, 02, 04, 06, 08 e 10; reel do reconhecimento no dia 30; carrosséis antigos remanejados
-2027-01-20 2026-12-27_post18-pagou-o-gato
-2027-01-22 2026-12-29_post09-briga-de-vizinho
-2027-01-24 2027-01-02_post13-como-se-portar-na-audiencia
-2027-01-26 2027-01-04_post15-mesma-sala-que-ele
-2027-01-28 2027-01-06_post11-primeira-vez-no-forum
-2027-01-30 2027-01-08_post16-juri
-2027-02-01 2027-01-10_post05-ficar-calado-nao-e-confissao
-# 23/12: temas já postados no perfil, retirados da fila até sair a versão nova
+2026-12-25 2026-12-25_natal
+2026-12-28 2026-12-28_post41-indulto-de-natal-2026
+2026-12-29 2026-12-29_11-schietti-inocente
+2026-12-30 2026-12-30_post42-retrospectiva-stj-2026
+2026-12-31 2026-12-31_anonovo
+2027-01-01 2026-12-30_10-schietti-reconhecimento
+2027-01-04 2026-12-21_07-marluce
+2027-01-05 2027-01-05_post43-juri-anulado-testemunha
+2027-01-06 2027-01-06_12-schietti-processo
+2027-01-07 2027-01-07_post44-pena-base-tema-1351
+2027-01-08 2027-01-08_13-sebastiao-erros
+2027-01-11 2027-01-11_post45-trafico-privilegiado-condenacao-posterior
+2027-01-12 2027-01-12_14-sebastiao-condenar
+2027-01-13 2027-01-13_post46-tribunal-ignorou-laudos-da-defesa
+2027-01-14 2027-01-14_15-sebastiao-punitivo
+2027-01-15 2027-01-15_post47-associacao-e-trafico-privilegiado
+2027-01-18 2027-01-18_16-sebastiao-sistema
+# carrosséis antigos (seg/qua/sex); terças e quintas ficam livres para os reels da próxima varredura
+2027-01-20 2026-12-23_post07-processo-no-seu-cpf
+2027-01-22 2026-12-25_post01-ligacao-da-delegacia
+2027-01-25 2026-12-31_post12-quem-fala-primeiro-na-audiencia
+2027-01-27 2026-12-27_post18-pagou-o-gato
+2027-01-29 2026-12-29_post09-briga-de-vizinho
+2027-02-01 2027-01-02_post13-como-se-portar-na-audiencia
+2027-02-03 2027-01-04_post15-mesma-sala-que-ele
+2027-02-05 2027-01-06_post11-primeira-vez-no-forum
+2027-02-08 2027-01-08_post16-juri
+2027-02-10 2027-01-10_post05-ficar-calado-nao-e-confissao
+2027-02-12 2027-01-12_post22-medida-protetiva-ainda-vale
+pular 2026-12-20_06-reynaldo
 pular 2026-12-27_post31-lei-15397-furto-e-roubo
+pular 2026-12-29_post32-pena-base-1-6-ou-1-8
 pular 2027-01-02_post33-enem-reduz-a-pena
 pular 2027-01-04_post34-mae-presa-domiciliar
 pular 2027-01-06_post35-revista-sem-fundada-suspeita
+pular 2027-01-08_post36-tribunal-ignorou-a-defesa
 pular 2027-01-10_post37-12-meses-para-representar
