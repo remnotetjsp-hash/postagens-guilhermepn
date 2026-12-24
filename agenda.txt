@@ -1,12 +1,12 @@
 # Agenda de postagens (16h de Brasília). Formato: DATA PASTA  |  "pular PASTA" tira da fila
-# Regra desde 24/12: 5 publicações por semana, de segunda a sexta (Natal e Ano Novo no próprio dia)
+# Regra desde 24/12: 5 publicações por semana, de segunda a sexta (Natal na véspera, 24/12, e Ano Novo no dia 31)
 2026-12-14 2026-12-15_01-sebastiao
 2026-12-16 2026-12-16_08-ribeiro-dantas
 2026-12-18 2026-12-16_02-messod
 2026-12-20 2026-12-17_03-prova-fragil
 2026-12-22 2026-12-18_04-dino-zanin
-2026-12-24 2026-12-19_05-daniela
-2026-12-25 2026-12-25_natal
+2026-12-25 2026-12-19_05-daniela
+2026-12-24 2026-12-25_natal
 2026-12-28 2026-12-28_post41-indulto-de-natal-2026
 2026-12-29 2026-12-29_11-schietti-inocente
 2026-12-30 2026-12-30_post42-retrospectiva-stj-2026
