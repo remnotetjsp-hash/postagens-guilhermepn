@@ -172,11 +172,27 @@ def cedo_demais():
     return agora.hour < 16
 
 
+def esperar_16h():
+    """O agendador do GitHub pula muitas execuções. Se esta rodar antes das 16h (até 5h20 antes),
+    ela espera dentro do próprio job até as 16h, atualiza o repositório e segue. Assim basta 1 execução no dia."""
+    agora = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)
+    alvo = agora.replace(hour=16, minute=0, second=0, microsecond=0)
+    falta = (alvo - agora).total_seconds()
+    if falta <= 0:
+        return True
+    if falta > 5 * 3600 + 20 * 60:
+        return False
+    print(f'Esperando {int(falta // 60)} min até as 16h de Brasília...', flush=True)
+    time.sleep(falta + 5)
+    os.system('git pull --rebase -q || true')
+    return True
+
+
 def main():
     global IG_ID
     if os.environ.get('GITHUB_EVENT_NAME') == 'schedule':
-        if cedo_demais():
-            print('Ainda não são 16h em Brasília.'); return
+        if not esperar_16h():
+            print('Ainda é cedo (antes das 10h40 de Brasília).'); return
         if ja_postou_hoje():
             print('Já postou hoje.'); return
     if not IG_ID:
@@ -210,9 +226,9 @@ def main():
     print('Publicado! id =', pub.get('id'))
     with open('posted.txt', 'a') as f:
         f.write(d + '\n')
-    if os.environ.get('GITHUB_EVENT_NAME') == 'schedule':   # disparo manual não conta como o post do dia
-        hoje = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date().isoformat()
-        open('ultimo_dia.txt', 'w').write(hoje + '\n')
+    # qualquer publicação (automática ou manual) conta como o post do dia: evita 2 posts no mesmo dia
+    hoje = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date().isoformat()
+    open('ultimo_dia.txt', 'w').write(hoje + '\n')
 
 
 if __name__ == '__main__':
